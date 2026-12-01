@@ -37,8 +37,9 @@ class SegmentationDataset(Dataset):
         mask = torch.from_numpy(mask)
 
         if self.transform:
-            image = self.transform(image)
-            mask = self.transform(mask)
+            # Transform image and mask together so random flips hit both the same way
+            stacked = self.transform(torch.cat((image, mask), dim=0))
+            image, mask = stacked[:-1], stacked[-1:]
 
         return image, mask
 
